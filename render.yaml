@@ -4,12 +4,15 @@ services:
     env: python
     rootDir: apps/api
     buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head && python -m seeds.load_academic_programs && python -m seeds.load_exercises
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: TZ
         value: America/Bogota
+      - key: PROMPT_VERSION_WEEKLY_PLAN
+        value: v2
       - key: GEMINI_TTS_MODEL
         value: gemini-3.8-flash-tts
       - key: GEMINI_TTS_VOICE

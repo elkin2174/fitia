@@ -66,6 +66,8 @@ services:
       - ./apps/api/prompts:/app/prompts:z
       - ./apps/api/scripts:/app/scripts:z
       - ./apps/api/tests:/app/tests:z
+      - ./apps/api/data:/app/data:z
+      - ./apps/api/media:/app/media:z
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
       interval: 5s

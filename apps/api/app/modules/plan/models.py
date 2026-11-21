@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     SmallInteger,
+    String,
     Text,
     UniqueConstraint,
     text,
@@ -116,3 +117,6 @@ class PlanExercise(Base):
     rest_seconds: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     requires_machine: Mapped[bool] = mapped_column(nullable=False)
     steps: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    exercise_id: Mapped[str | None] = mapped_column(
+        String(10), ForeignKey("exercises.id", ondelete="SET NULL"), nullable=True
+    )

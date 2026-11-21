@@ -84,6 +84,13 @@ export interface PlanExercise {
   work_seconds: number | null;
   rest_seconds: number;
   guide: ExerciseGuide;
+  exercise_id?: string | null;
+  target?: string | null;
+  equipment?: string | null;
+  secondary_muscles?: string[] | null;
+  image_url?: string | null;
+  gif_url?: string | null;
+  attribution?: string | null;
 }
 
 export interface PlanDayDetail {

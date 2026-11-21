@@ -43,6 +43,8 @@ export function ExerciseGuideSheet({ exercise, onClose }: ExerciseGuideSheetProp
 
   if (!exercise) return null;
 
+  const mediaSource = exercise.gif_url || exercise.image_url;
+
   return (
     <BottomSheet
       open={Boolean(exercise)}
@@ -51,6 +53,44 @@ export function ExerciseGuideSheet({ exercise, onClose }: ExerciseGuideSheetProp
       closeLabel="Cerrar explicación"
     >
       <div className="flex flex-col gap-5">
+        {/* Visualización multimedia de ejecución (imagen o GIF animado) */}
+        {mediaSource && (
+          <div className="flex flex-col items-center justify-center rounded-[var(--radius-card)] bg-surface-2 p-3 border border-line">
+            <img
+              src={mediaSource}
+              alt={`Técnica de ejecución para ${exercise.name}`}
+              className="w-44 h-44 object-contain rounded-lg"
+              loading="lazy"
+            />
+            {exercise.attribution && (
+              <p className="text-[11px] text-muted mt-2 text-center" aria-label="Atribución de derechos multimedia">
+                {exercise.attribution}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Ficha técnica del ejercicio: músculos y equipamiento */}
+        {(exercise.target || exercise.equipment || (exercise.secondary_muscles && exercise.secondary_muscles.length > 0)) && (
+          <div className="flex flex-wrap gap-2 text-xs" aria-label="Detalles musculares y equipamiento">
+            {exercise.target && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-primary/10 text-primary border border-primary/20">
+                Objetivo: <strong className="ml-1 capitalize">{exercise.target}</strong>
+              </span>
+            )}
+            {exercise.equipment && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-surface-2 text-ink border border-line">
+                Equipamiento: <span className="ml-1 capitalize">{exercise.equipment}</span>
+              </span>
+            )}
+            {exercise.secondary_muscles && exercise.secondary_muscles.length > 0 && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-surface-2 text-muted border border-line">
+                Secundarios: <span className="ml-1 capitalize">{exercise.secondary_muscles.join(", ")}</span>
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Controles de audio de la explicación (HU 3, HU 4, HU 5, HU 6) */}
         <div className="flex flex-col gap-3 border-b border-line pb-4" aria-label="Audio de la explicación">
           <div className="flex items-center justify-between gap-3">

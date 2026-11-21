@@ -144,6 +144,7 @@ class PlanGenerationJob:
                             rest_seconds=ex.rest_seconds,
                             requires_machine=ex.requires_machine,
                             steps=list(ex.steps),
+                            exercise_id=ex.exercise_id,
                         )
                     )
             await repo.delete_failed(pending.user_id)
