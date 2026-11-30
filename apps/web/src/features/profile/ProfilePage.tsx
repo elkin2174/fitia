@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useBlocker } from "react-router";
 import { Page } from "../../app/AppLayout";
 import { useMe } from "../../shared/session/session";
-import { Button } from "../../shared/ui/Button";
+import { Button, ButtonLink } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Card, ErrorState, PageSkeleton } from "../../shared/ui/Feedback";
 import { useLogout } from "../auth/useLogout";
@@ -82,6 +82,11 @@ export function ProfilePage() {
             Completa entrenamientos para sumar puntos y subir de nivel. <Link to="/ranking" className="font-bold text-primary-text underline">Ver ranking</Link>
           </p>
         )}
+        <div className="mt-4 flex justify-center">
+          <ButtonLink to="/resumen" variant="secondary">
+            Crear resumen compartible
+          </ButtonLink>
+        </div>
       </Card>
 
       <div className="mt-6 flex flex-col gap-6">

@@ -28,6 +28,8 @@ const DeleteAccountPage = lazyPage(() => import("../features/profile/DeleteAccou
 const HistoryPage = lazyPage(() => import("../features/profile/HistoryPage"), "HistoryPage");
 const ProfilePage = lazyPage(() => import("../features/profile/ProfilePage"), "ProfilePage");
 const RankingPage = lazyPage(() => import("../features/ranking/RankingPage"), "RankingPage");
+const RecapPage = lazyPage(() => import("../features/recap/RecapPage"), "RecapPage");
+const RoutinePreviewPage = lazyPage(() => import("../features/routines/RoutinePreviewPage"), "RoutinePreviewPage");
 const NotFoundPage = lazyPage(() => import("../features/welcome/NotFoundPage"), "NotFoundPage");
 const WelcomePage = lazyPage(() => import("../features/welcome/WelcomePage"), "WelcomePage");
 
@@ -60,6 +62,8 @@ export const routes: RouteObject[] = [
           { path: "/hoy", element: <TodayPage /> },
           { path: "/hoy/guiado", element: <GuidedPage /> },
           { path: "/plan/dia/:fecha", element: <PlanDayPage /> },
+          { path: "/rutinas/previsualizacion", element: <RoutinePreviewPage /> },
+          { path: "/resumen", element: <RecapPage /> },
           { path: "/perfil", element: <ProfilePage /> },
           { path: "/perfil/historial", element: <HistoryPage /> },
         ],

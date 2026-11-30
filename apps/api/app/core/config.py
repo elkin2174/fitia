@@ -64,6 +64,20 @@ class Settings(BaseSettings):
     RATE_LIMIT_EXERCISE_AUDIO_PER_USER: int = 30
     RATE_LIMIT_EXERCISE_AUDIO_WINDOW_MINUTES: int = 15
 
+    # Extracción de rutinas desde video (HU 15)
+    GEMINI_VIDEO_MODEL: str = "gemini-3.8-flash"
+    VIDEO_EXTRACTION_MAX_DURATION_SECONDS: int = 600
+    VIDEO_EXTRACTION_MAX_FILESIZE_MB: int = 50
+    RATE_LIMIT_ROUTINE_EXTRACT_PER_USER: int = 10
+    RATE_LIMIT_ROUTINE_EXTRACT_WINDOW_MINUTES: int = 60
+
+    # Resúmenes visuales compartibles / Workout Recaps (HU 16)
+    GEMINI_IMAGE_MODEL: str = "gemini-2.5-flash-image"
+    RATE_LIMIT_RECAP_QUOTE_PER_USER: int = 20
+    RATE_LIMIT_RECAP_QUOTE_WINDOW_MINUTES: int = 60
+    RATE_LIMIT_RECAP_IMAGE_PER_USER: int = 10
+    RATE_LIMIT_RECAP_IMAGE_WINDOW_MINUTES: int = 60
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @model_validator(mode="after")
