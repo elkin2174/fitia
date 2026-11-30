@@ -125,9 +125,8 @@ def _exercise_view(ex: PlanExercise) -> PlanExerciseView:
 
     from app.modules.exercises.catalog import ExerciseCatalog
     cat = ExerciseCatalog.get_instance()
-    cat_ex = cat.get(exercise_id) if exercise_id else cat.resolve(ex.name)
-    if not cat_ex:
-        cat_ex = cat.find_best_match(ex.name, has_machine_access=False)
+    # Si exercise_id es None, es un ejercicio personalizado sin vínculo al catálogo: no inventar GIF/pasos de otro ejercicio.
+    cat_ex = cat.get(exercise_id) if exercise_id else None
     if cat_ex:
         exercise_id = cat_ex.id
         target = cat_ex.target
@@ -459,9 +458,7 @@ class PlanService:
         from app.modules.exercises.catalog import ExerciseCatalog
         cat = ExerciseCatalog.get_instance()
         ex_id_str = getattr(exercise, "exercise_id", None)
-        cat_ex = cat.get(ex_id_str) if ex_id_str else cat.resolve(exercise.name)
-        if not cat_ex:
-            cat_ex = cat.find_best_match(exercise.name, has_machine_access=False)
+        cat_ex = cat.get(ex_id_str) if ex_id_str else None
         steps = list(cat_ex.steps_es) if (cat_ex and cat_ex.steps_es and len(cat_ex.steps_es) in (2, 3, 4)) else list(exercise.steps)
 
         return ExerciseGuideDetailView(

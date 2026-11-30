@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { Page } from "../../app/AppLayout";
 import { isApiError } from "../../shared/api/client";
@@ -11,6 +11,7 @@ import { Banner } from "../../shared/ui/Banner";
 import { Button } from "../../shared/ui/Button";
 import { EmptyState, ErrorState, PageSkeleton } from "../../shared/ui/Feedback";
 import { planApi, planKey } from "./api";
+import { VideoImportModal } from "../routines/VideoImportModal";
 import { GeneratingPanel } from "./GeneratingPanel";
 import {
   POLL_INTERVAL_MS,
@@ -28,6 +29,7 @@ const isBusy = (plan: CurrentPlan | undefined) => Boolean(plan && (plan.status =
 export function HomePage() {
   const me = useMe();
   const location = useLocation();
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const { generate } = usePlanGeneration();
   const plan = useQuery({
     queryKey: planKey,
@@ -163,7 +165,30 @@ export function HomePage() {
           </EmptyState>
         )}
 
+        {/* Banner para importar rutina desde video externo */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border-2 border-line bg-surface p-4 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-sm font-bold text-ink">¿Viste una rutina en redes?</p>
+              <p className="text-xs text-muted">Importa desde YouTube, Reels o Facebook con IA</p>
+            </div>
+          </div>
+          <Button variant="secondary" onClick={() => setImportModalOpen(true)} className="text-xs shrink-0">
+            Importar video
+          </Button>
+        </div>
+
         {hasReady && <WeekLanes days={data.days} today={today} />}
+
+        <VideoImportModal
+          isOpen={importModalOpen}
+          onClose={() => setImportModalOpen(false)}
+        />
       </div>
     </Page>
   );
