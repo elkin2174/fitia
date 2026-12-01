@@ -33,6 +33,6 @@ export function AppLayout() {
 }
 
 /** Contenedor de página: columna legible en móvil y escritorio. */
-export function Page({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
-  return <div className={`mx-auto w-full px-4 py-6 ${wide ? "max-w-2xl" : "max-w-xl"}`}>{children}</div>;
+export function Page({ children, wide = false, className = "" }: { children: React.ReactNode; wide?: boolean; className?: string }) {
+  return <div className={`mx-auto w-full px-4 py-6 ${className || (wide ? "max-w-2xl" : "max-w-xl")}`}>{children}</div>;
 }

@@ -137,6 +137,7 @@ async def test_cascada_hacia_users_en_tablas_del_plan(db: AsyncSession) -> None:
         ("weekly_plans", "users", "c"),
         ("plan_days", "weekly_plans", "c"),
         ("plan_exercises", "plan_days", "c"),
+        ("plan_exercises", "exercises", "n"),
     }
 
 

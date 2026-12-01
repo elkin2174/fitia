@@ -82,7 +82,15 @@ class AIGateway:
         model = self._settings.GEMINI_MODEL or spec.model
         logged_model = self._generator.model_name or model
         # La entrada va como DATOS entre delimitadores dentro de la plantilla, nunca como instrucciones.
-        prompt = spec.render(json.dumps(input_data, ensure_ascii=False, sort_keys=True))
+        candidates = ""
+        if use_case.name == "weekly_plan":
+            from app.modules.exercises.catalog import ExerciseCatalog
+            candidates = ExerciseCatalog.get_instance().format_candidates_for_prompt(
+                has_machine_access=input_data.get("has_machine_access", False),
+                fitness_level=input_data.get("fitness_level", "beginner"),
+                goal=input_data.get("goal", "general_health"),
+            )
+        prompt = spec.render(json.dumps(input_data, ensure_ascii=False, sort_keys=True), candidates=candidates)
 
         started = self._time()
         attempts = 0

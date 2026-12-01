@@ -48,6 +48,13 @@ class PlanExerciseOut(BaseModel):
     work_seconds: int | None = None
     rest_seconds: int
     guide: ExerciseGuideOut
+    exercise_id: str | None = None
+    target: str | None = None
+    equipment: str | None = None
+    secondary_muscles: list[str] | None = None
+    image_url: str | None = None
+    gif_url: str | None = None
+    attribution: str | None = None
 
 
 class PlanDayDetailOut(BaseModel):

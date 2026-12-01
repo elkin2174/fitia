@@ -110,6 +110,13 @@ async def today(
                     work_seconds=e.work_seconds,
                     rest_seconds=e.rest_seconds,
                     guide=ExerciseGuideOut(steps=e.steps, disclaimer=e.disclaimer),
+                    exercise_id=e.exercise_id,
+                    target=e.target,
+                    equipment=e.equipment,
+                    secondary_muscles=e.secondary_muscles,
+                    image_url=e.image_url,
+                    gif_url=e.gif_url,
+                    attribution=e.attribution,
                 )
                 for e in view.day.exercises
             ],
@@ -158,6 +165,13 @@ async def get_day(
                 work_seconds=e.work_seconds,
                 rest_seconds=e.rest_seconds,
                 guide=ExerciseGuideOut(steps=e.steps, disclaimer=e.disclaimer),
+                exercise_id=e.exercise_id,
+                target=e.target,
+                equipment=e.equipment,
+                secondary_muscles=e.secondary_muscles,
+                image_url=e.image_url,
+                gif_url=e.gif_url,
+                attribution=e.attribution,
             )
             for e in view.exercises
         ],

@@ -2,6 +2,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -76,6 +77,13 @@ class PlanExerciseView:
     rest_seconds: int
     steps: list[str]
     disclaimer: str
+    exercise_id: str | None = None
+    target: str | None = None
+    equipment: str | None = None
+    secondary_muscles: list[str] | None = None
+    image_url: str | None = None
+    gif_url: str | None = None
+    attribution: str | None = None
 
 
 @dataclass(frozen=True)
@@ -107,7 +115,39 @@ class ExerciseGuideDetailView:
     disclaimer: str
 
 
+def _resolve_catalog_and_steps(ex: PlanExercise) -> tuple[Any, list[str]]:
+    from app.modules.exercises.catalog import ExerciseCatalog
+
+    exercise_id = getattr(ex, "exercise_id", None)
+    # Si exercise_id es None, es un ejercicio personalizado sin vínculo al catálogo: no inventar GIF/pasos de otro ejercicio.
+    cat_ex = ExerciseCatalog.get_instance().get(exercise_id) if exercise_id else None
+    steps = (
+        list(cat_ex.steps_es)
+        if (cat_ex and cat_ex.steps_es and len(cat_ex.steps_es) in (2, 3, 4))
+        else list(ex.steps)
+    )
+    return cat_ex, steps
+
+
 def _exercise_view(ex: PlanExercise) -> PlanExerciseView:
+    cat_ex, steps = _resolve_catalog_and_steps(ex)
+    exercise_id = None
+    target = None
+    equipment = None
+    secondary_muscles = None
+    image_url = None
+    gif_url = None
+    attribution = None
+
+    if cat_ex:
+        exercise_id = cat_ex.id
+        target = cat_ex.target
+        equipment = cat_ex.equipment
+        secondary_muscles = list(cat_ex.secondary_muscles)
+        image_url = cat_ex.image_url
+        gif_url = cat_ex.gif_url
+        attribution = cat_ex.attribution
+
     return PlanExerciseView(
         id=ex.id,
         position=ex.position,
@@ -116,8 +156,15 @@ def _exercise_view(ex: PlanExercise) -> PlanExerciseView:
         reps=ex.reps,
         work_seconds=ex.work_seconds,
         rest_seconds=ex.rest_seconds,
-        steps=list(ex.steps),
+        steps=steps,
         disclaimer=EXERCISE_DISCLAIMER,
+        exercise_id=exercise_id,
+        target=target,
+        equipment=equipment,
+        secondary_muscles=secondary_muscles,
+        image_url=image_url,
+        gif_url=gif_url,
+        attribution=attribution,
     )
 
 
@@ -418,10 +465,12 @@ class PlanService:
         if exercise is None:
             raise AppError(404, "EXERCISE_NOT_FOUND", "No se encontró el ejercicio solicitado en tu plan vigente.")
 
+        _, steps = _resolve_catalog_and_steps(exercise)
+
         return ExerciseGuideDetailView(
             exercise_id=exercise.id,
             name=exercise.name,
-            steps=list(exercise.steps),
+            steps=steps,
             disclaimer=EXERCISE_DISCLAIMER,
         )
 
@@ -441,7 +490,8 @@ class PlanService:
             window,
         )
 
-        text = build_exercise_audio_text(exercise.name, exercise.steps, EXERCISE_DISCLAIMER)
+        _, steps = _resolve_catalog_and_steps(exercise)
+        text = build_exercise_audio_text(exercise.name, steps, EXERCISE_DISCLAIMER)
         model = self._settings.GEMINI_TTS_MODEL
         voice = self._settings.GEMINI_TTS_VOICE
         cache_key = make_cache_key(model, voice, text)

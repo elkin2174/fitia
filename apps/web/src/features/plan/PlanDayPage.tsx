@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Page } from "../../app/AppLayout";
 import { formatDayLong } from "../../shared/lib/dates";
+import { ButtonLink } from "../../shared/ui/Button";
 import { ErrorState, PageSkeleton } from "../../shared/ui/Feedback";
 import { dayKey, planApi } from "./api";
 import { DayRoutine } from "./DayRoutine";
@@ -70,13 +71,20 @@ export function PlanDayPage() {
         </Link>
       </div>
 
-      <header className="mb-6">
-        <p className="text-sm font-bold text-primary-text uppercase tracking-wider">
-          {formatDayLong(data.date)}
-        </p>
-        <h1 className="mt-1 text-3xl font-extrabold text-ink">
-          {data.status === "training" ? "Rutina del día" : "Día de descanso"}
-        </h1>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-primary-text uppercase tracking-wider">
+            {formatDayLong(data.date)}
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold text-ink">
+            {data.status === "training" ? "Rutina del día" : "Día de descanso"}
+          </h1>
+        </div>
+        {data.status === "training" && (
+          <ButtonLink to={`/resumen?fecha=${data.date}`} variant="secondary">
+            Compartir resumen
+          </ButtonLink>
+        )}
       </header>
 
       <DayRoutine

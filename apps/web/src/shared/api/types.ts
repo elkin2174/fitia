@@ -84,6 +84,13 @@ export interface PlanExercise {
   work_seconds: number | null;
   rest_seconds: number;
   guide: ExerciseGuide;
+  exercise_id?: string | null;
+  target?: string | null;
+  equipment?: string | null;
+  secondary_muscles?: string[] | null;
+  image_url?: string | null;
+  gif_url?: string | null;
+  attribution?: string | null;
 }
 
 export interface PlanDayDetail {
@@ -129,3 +136,109 @@ export interface RankingItem {
 export interface RankingResponse {
   items: RankingItem[];
 }
+
+export type FitnessLevel = "beginner" | "intermediate" | "advanced";
+
+export interface ExtractedExercise {
+  name: string;
+  original_name: string;
+  is_custom: boolean;
+  exercise_id?: string | null;
+  sets: number;
+  reps: number | null;
+  work_seconds: number | null;
+  rest_seconds: number;
+  technical_description?: string;
+  steps: string[];
+  target?: string | null;
+  equipment?: string | null;
+  secondary_muscles?: string[] | null;
+  image_url?: string | null;
+  gif_url?: string | null;
+  attribution?: string | null;
+}
+
+export interface ExtractedRoutineResponse {
+  title: string;
+  description: string;
+  estimated_minutes: number;
+  source_url: string;
+  exercises: ExtractedExercise[];
+}
+
+export interface AdjustParametersRequest {
+  fitness_level: FitnessLevel;
+  exercises: ExtractedExercise[];
+}
+
+export interface SaveRoutineRequest {
+  title: string;
+  plan_date?: string | null;
+  exercises: ExtractedExercise[];
+}
+
+export interface SaveRoutineResponse {
+  plan_id: string;
+  plan_date: string;
+  redirect_url: string;
+  exercise_count: number;
+  message?: string;
+}
+
+export type RecapScope = "day" | "week";
+export type QuoteTone = "energico" | "reflexivo" | "competitivo";
+export type QuoteSource = "ai" | "fallback";
+export type ImageStyle = "neon_fit" | "cyberpunk" | "acuarela" | "comic" | "minimal_3d" | "custom";
+
+export interface RecapMetrics {
+  scope: RecapScope;
+  period_label: string;
+  plan_date: string | null;
+  day_title: string | null;
+  nickname: string;
+  level: number;
+  points: number;
+  ranking_position: number | null;
+  goal: string;
+  fitness_level: string;
+  training_days_count: number;
+  total_minutes: number;
+  total_exercises: number;
+  total_sets: number;
+  total_reps: number;
+  top_muscles: string[];
+  plans_count: number;
+  weight_kg: number | null;
+  weight_delta_kg: number | null;
+}
+
+export interface RecapResponse {
+  metrics: RecapMetrics;
+  motivational_quote: string;
+  quote_source: QuoteSource;
+}
+
+export interface RecapQuoteRequest {
+  plan_date?: string | null;
+  tone: QuoteTone;
+}
+
+export interface RecapQuoteResponse {
+  motivational_quote: string;
+  quote_source: QuoteSource;
+}
+
+export interface RecapImageRequest {
+  plan_date?: string | null;
+  style: ImageStyle;
+  custom_prompt?: string | null;
+}
+
+export interface RecapImageResponse {
+  image_data_url: string;
+  style: ImageStyle;
+  image_source: QuoteSource;
+}
+
+
+

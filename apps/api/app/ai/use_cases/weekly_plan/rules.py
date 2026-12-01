@@ -6,6 +6,7 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass
+from typing import Any
 
 from app.ai.errors import AIInvalidOutput
 from app.ai.privacy import WeeklyPlanInput
@@ -97,6 +98,12 @@ class ValidatedExercise:
     rest_seconds: int
     requires_machine: bool
     steps: tuple[str, ...]
+    exercise_id: str | None = None
+    target: str | None = None
+    equipment: str | None = None
+    image_url: str | None = None
+    gif_url: str | None = None
+    attribution: str | None = None
 
 
 @dataclass(frozen=True)
@@ -131,7 +138,24 @@ def _check_text(text: str, where: str, *, allow_machines: bool) -> None:
         raise _fail(f"{where}: menciona equipamiento sin acceso a máquinas ({term})")
 
 
-def _check_exercise(ex: ExerciseOut, where: str, plan_input: WeeklyPlanInput) -> None:
+def _check_exercise(ex: ExerciseOut, where: str, plan_input: WeeklyPlanInput) -> Any:
+    from app.modules.exercises.catalog import ExerciseCatalog
+    catalog = ExerciseCatalog.get_instance()
+
+    # Si se especificó un ID de 4 dígitos (p. ej. "[0001] ..."), verificar existencia estricta en catálogo
+    id_match = re.search(r"\b([0-9]{4})\b", ex.name)
+    if id_match:
+        target_id = id_match.group(1)
+        if not catalog.get(target_id):
+            raise _fail(f"{where}: el ejercicio con ID '{target_id}' no existe en el catálogo")
+
+    cat_ex = catalog.resolve(ex.name)
+    if cat_ex is None:
+        cat_ex = catalog.find_best_match(ex.name, has_machine_access=plan_input.has_machine_access)
+    if cat_ex is not None:
+        if not plan_input.has_machine_access and cat_ex.requires_machine:
+            raise _fail(f"{where}: el ejercicio '{cat_ex.name}' requiere {cat_ex.equipment} pero no hay acceso a máquinas")
+
     if not ex.name.strip() or len(ex.name.strip()) > NAME_MAX_CHARS:
         raise _fail(f"{where}: nombre vacío o demasiado largo")
     if not _in_range(ex.sets, SETS_RANGE):
@@ -158,6 +182,7 @@ def _check_exercise(ex: ExerciseOut, where: str, plan_input: WeeklyPlanInput) ->
     for text in (ex.name, *ex.steps):
         _check_text(text, where, allow_machines=plan_input.has_machine_access)
     _check_language(" ".join((ex.name, *ex.steps)), where)
+    return cat_ex
 
 
 def _check_language(text: str, where: str) -> None:
@@ -189,8 +214,32 @@ def validate_weekly_plan(output: WeeklyPlanOutput, plan_input: WeeklyPlanInput) 
         names = [normalize(ex.name.strip()) for ex in day.exercises]
         if len(names) != len(set(names)):
             raise _fail(f"{where}: ejercicios repetidos")
+        validated_exercises = []
         for index, ex in enumerate(day.exercises, start=1):
-            _check_exercise(ex, f"{where}, ejercicio {index}", plan_input)
+            cat_ex = _check_exercise(ex, f"{where}, ejercicio {index}", plan_input)
+            catalog_steps = (
+                tuple(cat_ex.steps_es)
+                if (cat_ex and cat_ex.steps_es and len(cat_ex.steps_es) in (2, 3, 4))
+                else tuple(s.strip() for s in ex.steps)
+            )
+            validated_exercises.append(
+                ValidatedExercise(
+                    position=index,
+                    name=ex.name.strip(),
+                    sets=ex.sets,
+                    reps=ex.reps,
+                    work_seconds=ex.work_seconds,
+                    rest_seconds=ex.rest_seconds,
+                    requires_machine=ex.requires_machine,
+                    steps=catalog_steps,
+                    exercise_id=cat_ex.id if cat_ex else None,
+                    target=cat_ex.target if cat_ex else None,
+                    equipment=cat_ex.equipment if cat_ex else None,
+                    image_url=cat_ex.image_url if cat_ex else None,
+                    gif_url=cat_ex.gif_url if cat_ex else None,
+                    attribution=cat_ex.attribution if cat_ex else None,
+                )
+            )
 
         seconds = day_seconds([(e.sets, e.reps, e.work_seconds, e.rest_seconds) for e in day.exercises])
         if seconds > budget:
@@ -201,19 +250,7 @@ def validate_weekly_plan(output: WeeklyPlanOutput, plan_input: WeeklyPlanInput) 
                 weekday=day.weekday,
                 title=title,
                 estimated_minutes=minutes(seconds),
-                exercises=tuple(
-                    ValidatedExercise(
-                        position=i,
-                        name=ex.name.strip(),
-                        sets=ex.sets,
-                        reps=ex.reps,
-                        work_seconds=ex.work_seconds,
-                        rest_seconds=ex.rest_seconds,
-                        requires_machine=ex.requires_machine,
-                        steps=tuple(s.strip() for s in ex.steps),
-                    )
-                    for i, ex in enumerate(day.exercises, start=1)
-                ),
+                exercises=tuple(validated_exercises),
             )
         )
     return ValidatedPlan(days=tuple(days))

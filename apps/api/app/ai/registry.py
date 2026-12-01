@@ -40,8 +40,9 @@ class PromptSpec:
     max_retries: int
     retry_on: frozenset[str]
 
-    def render(self, input_json: str) -> str:
-        return self.template.replace(INPUT_PLACEHOLDER, input_json)
+    def render(self, input_json: str, candidates: str = "") -> str:
+        res = self.template.replace(INPUT_PLACEHOLDER, input_json)
+        return res.replace("{{candidates}}", candidates)
 
 
 class PromptRegistry:
