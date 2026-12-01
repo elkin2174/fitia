@@ -8,6 +8,7 @@ import { Banner } from "../../shared/ui/Banner";
 import { Button, buttonClass } from "../../shared/ui/Button";
 import { Card, ErrorState, PageSkeleton } from "../../shared/ui/Feedback";
 import { useWakeLock } from "../voice/guided/useWakeLock";
+import { profileKey } from "../profile/api";
 import { PULL_UPS_CODE, challengeKey, challengesApi, challengesKey } from "./api";
 import { CameraError, openCamera, stopCamera } from "./camera";
 import { formatReps, RecentAttempts } from "./ChallengeParts";
@@ -36,7 +37,12 @@ export function PullUpChallengePage() {
   });
   const save = useMutation({
     mutationFn: (payload: ChallengeAttemptRequest) => challengesApi.createAttempt(PULL_UPS_CODE, payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: challengesKey }),
+    onSuccess: () => {
+      // El intento cambia el récord, la tabla del reto y (si hubo récord) los puntos del ranking general.
+      void queryClient.invalidateQueries({ queryKey: challengesKey });
+      void queryClient.invalidateQueries({ queryKey: ["ranking"] });
+      void queryClient.invalidateQueries({ queryKey: profileKey });
+    },
   });
 
   const [phase, setPhaseState] = useState<Phase>("intro");
@@ -363,6 +369,11 @@ export function PullUpChallengePage() {
             </p>
 
             {save.isPending && <p className="mt-3" role="status">Guardando tu resultado…</p>}
+            {save.isSuccess && save.data.points_awarded > 0 && (
+              <p className="mt-3 font-display text-2xl font-extrabold text-primary-text" role="status">
+                +{save.data.points_awarded} pts · Nivel {save.data.level}
+              </p>
+            )}
             {save.isSuccess &&
               (save.data.is_new_record ? (
                 <Banner className="mt-3" tone="success" title="¡Nuevo récord personal!">
@@ -372,7 +383,7 @@ export function PullUpChallengePage() {
                 </Banner>
               ) : (
                 <p className="mt-3" role="status">
-                  Resultado guardado. Tu récord sigue en {formatReps(save.data.best_reps)}.
+                  Resultado guardado. Tu récord sigue en {formatReps(save.data.best_reps)}. Supera tu récord para sumar puntos.
                 </p>
               ))}
             {save.isError && (
@@ -407,6 +418,9 @@ export function PullUpChallengePage() {
                 </a>
               )}
             </div>
+            <Link to="/ranking?tab=dominadas" className="mt-3 inline-block font-bold text-primary-text underline">
+              Ver ranking del reto
+            </Link>
           </Card>
         )}
       </div>

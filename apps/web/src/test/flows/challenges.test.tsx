@@ -71,6 +71,8 @@ const summary = (overrides: Partial<ChallengeSummary> = {}): ChallengeSummary =>
   best_reps: null,
   attempts_count: 0,
   recent_attempts: [],
+  leaderboard_position: null,
+  is_public_ranking: true,
   ...overrides,
 });
 
@@ -119,6 +121,9 @@ describe("HU 17 — Reto de dominadas con visión artificial", () => {
       best_reps: 2,
       previous_best_reps: null,
       is_new_record: true,
+      points_awarded: 20,
+      total_points: 20,
+      level: 1,
     };
     server.use(
       http.get(`${API}/challenges/pull_ups_60s`, () => ok(summary({ duration_seconds: 2 }))),
@@ -141,6 +146,8 @@ describe("HU 17 — Reto de dominadas con visión artificial", () => {
     expect(request!.headers["x-requested-with"]).toBe("fitia");
 
     expect(await screen.findByText("¡Nuevo récord personal!")).toBeInTheDocument();
+    expect(screen.getByText("+20 pts · Nivel 1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver ranking del reto" })).toHaveAttribute("href", "/ranking?tab=dominadas");
     expect(await screen.findByRole("link", { name: "Descargar video" })).toHaveAttribute("href", "blob:reto-dominadas");
     expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeInTheDocument();
   });

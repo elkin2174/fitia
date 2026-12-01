@@ -263,6 +263,9 @@ export interface ChallengeSummary {
   best_reps: number | null;
   attempts_count: number;
   recent_attempts: ChallengeAttempt[];
+  /** Posición propia en la tabla del reto (aunque el perfil esté oculto). */
+  leaderboard_position: number | null;
+  is_public_ranking: boolean;
 }
 
 export interface ChallengeListResponse {
@@ -279,4 +282,20 @@ export interface ChallengeAttemptResult {
   best_reps: number;
   previous_best_reps: number | null;
   is_new_record: boolean;
+  points_awarded: number;
+  total_points: number;
+  level: number;
+}
+
+export interface ChallengeLeaderboardItem {
+  position: number;
+  nickname: string;
+  best_reps: number;
+  level: number;
+}
+
+export interface ChallengeLeaderboardResponse {
+  code: string;
+  title: string;
+  items: ChallengeLeaderboardItem[];
 }

@@ -29,6 +29,9 @@ class ChallengeSummary(BaseModel):
     best_reps: int | None
     attempts_count: int
     recent_attempts: list[AttemptOut]
+    # Posición propia en la tabla del reto (aunque el perfil esté oculto del ranking público).
+    leaderboard_position: int | None
+    is_public_ranking: bool
 
 
 class ChallengeListResponse(BaseModel):
@@ -40,3 +43,20 @@ class AttemptResult(BaseModel):
     best_reps: int
     previous_best_reps: int | None
     is_new_record: bool
+    # Gamificación: puntos ganados por superar el récord y estado vigente del perfil.
+    points_awarded: int
+    total_points: int
+    level: int
+
+
+class LeaderboardItem(BaseModel):
+    position: int
+    nickname: str
+    best_reps: int
+    level: int
+
+
+class ChallengeLeaderboardResponse(BaseModel):
+    code: str
+    title: str
+    items: list[LeaderboardItem]

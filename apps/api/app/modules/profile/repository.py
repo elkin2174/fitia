@@ -7,6 +7,7 @@ from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.auth.models import User
+from app.modules.profile.gamification import POINTS_PER_LEVEL
 from app.modules.profile.models import PhysicalMeasurement, Profile, ProfileTrainingDay
 
 
@@ -61,6 +62,23 @@ class ProfileRepository:
             .order_by(PhysicalMeasurement.recorded_at.desc())
         )
         return list(result.all())
+
+    async def lock(self, user_id: uuid.UUID) -> Profile | None:
+        """Bloquea la fila del perfil hasta el fin de la transacción (evita sumar puntos dos veces en paralelo)."""
+        return await self._session.scalar(select(Profile).where(Profile.user_id == user_id).with_for_update())
+
+    async def add_points(self, user_id: uuid.UUID, delta: int) -> tuple[int, int]:
+        """Suma puntos de forma atómica y recalcula el nivel (HU 17). Devuelve (puntos, nivel)."""
+        new_points = Profile.points + delta
+        stmt = (
+            update(Profile)
+            .where(Profile.user_id == user_id)
+            .values(points=new_points, level=1 + new_points // POINTS_PER_LEVEL)
+            .returning(Profile.points, Profile.level)
+            .execution_options(synchronize_session=False)
+        )
+        row = (await self._session.execute(stmt)).one()
+        return row.points, row.level
 
     async def get_ranking_position(self, user_id: uuid.UUID) -> int | None:
         """Calcula la posición exacta del usuario en el ranking general (incluso si está oculto)."""

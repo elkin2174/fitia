@@ -32,9 +32,15 @@ export function ChallengesPage() {
                   ? `Tu récord: ${formatReps(item.best_reps)} · ${item.attempts_count} ${item.attempts_count === 1 ? "intento" : "intentos"}`
                   : "Aún no lo has intentado"}
               </p>
-              <ButtonLink to={`/retos/${item.slug}`} className="mt-4" fullWidth>
-                Empezar reto
-              </ButtonLink>
+              <p className="mt-1 text-sm text-muted">Cada repetición por encima de tu récord suma 10 puntos al ranking.</p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <ButtonLink to={`/retos/${item.slug}`} fullWidth>
+                  Empezar reto
+                </ButtonLink>
+                <ButtonLink to={`/ranking?tab=${item.slug}`} variant="secondary" fullWidth>
+                  Ver ranking
+                </ButtonLink>
+              </div>
             </Card>
           ))}
       </div>
