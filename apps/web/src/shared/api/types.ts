@@ -242,3 +242,60 @@ export interface RecapImageResponse {
 
 
 
+
+// ---- HU 17: Retos con conteo de repeticiones por visión artificial ----
+
+export interface ChallengeAttempt {
+  id: string;
+  reps: number;
+  duration_seconds: number;
+  created_at: string;
+}
+
+export interface ChallengeSummary {
+  code: string;
+  slug: string;
+  title: string;
+  description: string;
+  exercise_id: string | null;
+  duration_seconds: number;
+  max_reps: number;
+  best_reps: number | null;
+  attempts_count: number;
+  recent_attempts: ChallengeAttempt[];
+  /** Posición propia en la tabla del reto (aunque el perfil esté oculto). */
+  leaderboard_position: number | null;
+  is_public_ranking: boolean;
+}
+
+export interface ChallengeListResponse {
+  items: ChallengeSummary[];
+}
+
+export interface ChallengeAttemptRequest {
+  reps: number;
+  duration_seconds: number;
+}
+
+export interface ChallengeAttemptResult {
+  attempt: ChallengeAttempt;
+  best_reps: number;
+  previous_best_reps: number | null;
+  is_new_record: boolean;
+  points_awarded: number;
+  total_points: number;
+  level: number;
+}
+
+export interface ChallengeLeaderboardItem {
+  position: number;
+  nickname: string;
+  best_reps: number;
+  level: number;
+}
+
+export interface ChallengeLeaderboardResponse {
+  code: string;
+  title: string;
+  items: ChallengeLeaderboardItem[];
+}

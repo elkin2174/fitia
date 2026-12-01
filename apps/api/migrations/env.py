@@ -11,6 +11,7 @@ from app.core.db import POOLER_CONNECT_ARGS, Base, to_asyncpg_url
 from app.modules.auth import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.modules.profile import models as profile_models  # noqa: F401
 from app.modules.plan import models as plan_models  # noqa: F401
+from app.modules.challenges import models as challenge_models  # noqa: F401
 from app.ai import call_log  # noqa: F401  (tabla ai_call_logs)
 
 config = context.config

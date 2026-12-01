@@ -28,6 +28,8 @@ const DeleteAccountPage = lazyPage(() => import("../features/profile/DeleteAccou
 const HistoryPage = lazyPage(() => import("../features/profile/HistoryPage"), "HistoryPage");
 const ProfilePage = lazyPage(() => import("../features/profile/ProfilePage"), "ProfilePage");
 const RankingPage = lazyPage(() => import("../features/ranking/RankingPage"), "RankingPage");
+const ChallengesPage = lazyPage(() => import("../features/challenges/ChallengesPage"), "ChallengesPage");
+const PullUpChallengePage = lazyPage(() => import("../features/challenges/PullUpChallengePage"), "PullUpChallengePage");
 const RecapPage = lazyPage(() => import("../features/recap/RecapPage"), "RecapPage");
 const RoutinePreviewPage = lazyPage(() => import("../features/routines/RoutinePreviewPage"), "RoutinePreviewPage");
 const NotFoundPage = lazyPage(() => import("../features/welcome/NotFoundPage"), "NotFoundPage");
@@ -64,6 +66,8 @@ export const routes: RouteObject[] = [
           { path: "/plan/dia/:fecha", element: <PlanDayPage /> },
           { path: "/rutinas/previsualizacion", element: <RoutinePreviewPage /> },
           { path: "/resumen", element: <RecapPage /> },
+          { path: "/retos", element: <ChallengesPage /> },
+          { path: "/retos/dominadas", element: <PullUpChallengePage /> },
           { path: "/perfil", element: <ProfilePage /> },
           { path: "/perfil/historial", element: <HistoryPage /> },
         ],

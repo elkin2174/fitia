@@ -20,7 +20,7 @@ describe("HU 6 y HU 7 — perfil", () => {
     renderRoute("/perfil", { me: ME });
     expect(await screen.findByText("Fuerza")).toBeInTheDocument();
     expect(screen.getByText("Lunes, Miércoles, Viernes")).toBeInTheDocument();
-    expect(screen.getByText(/Completa entrenamientos para sumar puntos/)).toBeInTheDocument();
+    expect(screen.getByText(/Supera tus récords en los retos para sumar puntos/)).toBeInTheDocument();
     expect(screen.getByText("Aún no has registrado tu peso ni tu estatura.")).toBeInTheDocument();
   });
 

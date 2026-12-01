@@ -79,7 +79,7 @@ export function ProfilePage() {
         </dl>
         {noPoints && (
           <p className="mt-4 text-center text-muted">
-            Completa entrenamientos para sumar puntos y subir de nivel. <Link to="/ranking" className="font-bold text-primary-text underline">Ver ranking</Link>
+            Supera tus récords en los retos para sumar puntos y subir de nivel. <Link to="/ranking" className="font-bold text-primary-text underline">Ver ranking</Link>
           </p>
         )}
         <div className="mt-4 flex justify-center">
