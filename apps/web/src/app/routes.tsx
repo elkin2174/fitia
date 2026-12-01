@@ -30,6 +30,8 @@ const ProfilePage = lazyPage(() => import("../features/profile/ProfilePage"), "P
 const RankingPage = lazyPage(() => import("../features/ranking/RankingPage"), "RankingPage");
 const ChallengesPage = lazyPage(() => import("../features/challenges/ChallengesPage"), "ChallengesPage");
 const PullUpChallengePage = lazyPage(() => import("../features/challenges/PullUpChallengePage"), "PullUpChallengePage");
+const PosturePickerPage = lazyPage(() => import("../features/posture/PosturePage"), "PosturePickerPage");
+const PostureCoachPage = lazyPage(() => import("../features/posture/PosturePage"), "PostureCoachPage");
 const RecapPage = lazyPage(() => import("../features/recap/RecapPage"), "RecapPage");
 const RoutinePreviewPage = lazyPage(() => import("../features/routines/RoutinePreviewPage"), "RoutinePreviewPage");
 const NotFoundPage = lazyPage(() => import("../features/welcome/NotFoundPage"), "NotFoundPage");
@@ -68,6 +70,8 @@ export const routes: RouteObject[] = [
           { path: "/resumen", element: <RecapPage /> },
           { path: "/retos", element: <ChallengesPage /> },
           { path: "/retos/dominadas", element: <PullUpChallengePage /> },
+          { path: "/postura", element: <PosturePickerPage /> },
+          { path: "/postura/:perfil", element: <PostureCoachPage /> },
           { path: "/perfil", element: <ProfilePage /> },
           { path: "/perfil/historial", element: <HistoryPage /> },
         ],

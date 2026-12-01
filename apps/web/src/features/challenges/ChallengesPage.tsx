@@ -43,6 +43,19 @@ export function ChallengesPage() {
               </div>
             </Card>
           ))}
+
+        {/* HU 18: la corrección postural también usa la cámara y la visión artificial. */}
+        <Card as="article" aria-labelledby="posture-entry">
+          <h2 id="posture-entry" className="font-display text-xl font-bold">
+            Corrección postural
+          </h2>
+          <p className="mt-1 text-muted">
+            Sentadillas, flexiones, plancha y más: la IA revisa tu técnica en vivo y te corrige con indicaciones visuales y por voz.
+          </p>
+          <ButtonLink to="/postura" variant="secondary" className="mt-4" fullWidth>
+            Revisar mi técnica
+          </ButtonLink>
+        </Card>
       </div>
     </Page>
   );
