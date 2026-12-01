@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import type { PlanExercise } from "../../shared/api/types";
 import { Banner } from "../../shared/ui/Banner";
 import { BottomSheet } from "../../shared/ui/BottomSheet";
+import { ButtonLink } from "../../shared/ui/Button";
+import { matchPostureProfile } from "../posture/profiles";
 import { ListenButton } from "../voice/ListenButton";
 import { PlaybackControls } from "../voice/PlaybackControls";
 import { useExerciseAudio } from "../voice/useExerciseAudio";
@@ -44,6 +46,8 @@ export function ExerciseGuideSheet({ exercise, onClose }: ExerciseGuideSheetProp
   if (!exercise) return null;
 
   const mediaSource = exercise.gif_url || exercise.image_url;
+  // HU 18: corrección postural con la cámara para los ejercicios soportados.
+  const postureProfile = matchPostureProfile(exercise.name);
 
   return (
     <BottomSheet
@@ -118,6 +122,20 @@ export function ExerciseGuideSheet({ exercise, onClose }: ExerciseGuideSheetProp
             onRetry={play}
           />
         </div>
+
+        {postureProfile && (
+          <div className="flex flex-col gap-1 border-b border-line pb-4">
+            <ButtonLink
+              to={`/postura/${postureProfile.id}?nombre=${encodeURIComponent(exercise.name)}`}
+              variant="secondary"
+              fullWidth
+              onClick={() => stop()}
+            >
+              Corregir mi postura con la cámara
+            </ButtonLink>
+            <p className="text-center text-xs text-muted">La IA revisa tu técnica en vivo y te corrige por voz.</p>
+          </div>
+        )}
 
         <div>
           <h3 className="sr-only">Instrucciones paso a paso</h3>
