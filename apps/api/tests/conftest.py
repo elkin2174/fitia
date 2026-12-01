@@ -27,6 +27,7 @@ from app.modules.auth.models import User
 from app.modules.onboarding.status import get_onboarding_status
 from app.main import app
 from seeds.load_academic_programs import load_programs, read_programs
+from seeds.load_exercises import load_exercises, read_exercises
 from app.ai.adapters.fake_speech import FakeSpeechAdapter
 from app.ai.adapters.fake_text import FakeTextAdapter
 from app.ai.call_log import DbCallRecorder
@@ -56,6 +57,7 @@ async def _seed() -> None:
     engine = create_engine(TEST_DATABASE_URL, poolclass=NullPool)
     async with engine.begin() as conn:
         await load_programs(conn, read_programs())
+        await load_exercises(conn, read_exercises())
     await engine.dispose()
 
 
