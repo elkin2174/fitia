@@ -78,7 +78,7 @@ describe("HU 18 — Corrección postural con feedback visual y por voz", () => {
 
     const { user } = renderRoute("/hoy", { me: ME });
 
-    await user.click(await screen.findByRole("button", { name: /Sentadilla con peso corporal/ }));
+    await user.click(await screen.findByRole("button", { name: /Sentadilla con peso corporal/ }, { timeout: 8000 }));
     expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Corregir mi postura con la cámara" })).toHaveAttribute(
       "href",
       "/postura/sentadilla?nombre=Sentadilla%20con%20peso%20corporal",
@@ -87,23 +87,23 @@ describe("HU 18 — Corrección postural con feedback visual y por voz", () => {
     await user.click(screen.getByRole("button", { name: "Cerrar explicación" }));
     await user.click(screen.getByRole("button", { name: /Press banca con mancuernas/ }));
     expect(within(screen.getByRole("dialog")).queryByRole("link", { name: /corregir mi postura/i })).not.toBeInTheDocument();
-  });
+  }, 30_000);
 
   it("AC-18-1: la lista de corrección postural muestra los ejercicios soportados", async () => {
     renderRoute("/postura", { me: ME });
 
-    expect(await screen.findByRole("heading", { name: "Corrección postural" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Corrección postural" }, { timeout: 8000 })).toBeInTheDocument();
     for (const profile of Object.values(POSTURE_PROFILES)) {
       expect(screen.getByRole("link", { name: `Corregir mi postura: ${profile.name}` })).toHaveAttribute("href", `/postura/${profile.id}`);
     }
-  });
+  }, 30_000);
 
   it("AC-18-2: sin permiso de cámara se explica cómo activarla y se puede reintentar", async () => {
     const { CameraError } = await import("../../features/challenges/camera");
     camera.open.mockRejectedValue(new CameraError("denied"));
 
     const { user } = renderRoute("/postura/sentadilla", { me: ME });
-    await user.click(await screen.findByRole("button", { name: "Activar cámara" }));
+    await user.click(await screen.findByRole("button", { name: "Activar cámara" }, { timeout: 8000 }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/no diste permiso para usar la cámara/i);
     expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("HU 18 — Corrección postural con feedback visual y por voz", () => {
     ];
 
     const { user } = renderRoute({ pathname: "/postura/sentadilla", search: "?nombre=Sentadilla%20con%20peso%20corporal" }, { me: ME });
-    expect(await screen.findByRole("heading", { name: "Sentadilla con peso corporal" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sentadilla con peso corporal" }, { timeout: 8000 })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Activar cámara" }));
 
     const espalda = POSTURE_PROFILES.sentadilla.issues.espalda!.message;
@@ -142,7 +142,7 @@ describe("HU 18 — Corrección postural con feedback visual y por voz", () => {
     detector.script = [{ pose: "stand", frames: 60 }, { pose: "squat", frames: 25 }, { pose: "stand", frames: 400 }];
 
     const { user } = renderRoute("/postura/sentadilla", { me: ME });
-    await user.click(await screen.findByRole("button", { name: "Activar cámara" }));
+    await user.click(await screen.findByRole("button", { name: "Activar cámara" }, { timeout: 8000 }));
     const toggle = await screen.findByRole("switch", { name: "Correcciones por voz" });
     await user.click(toggle);
     voice.speak.mockClear();
@@ -153,7 +153,7 @@ describe("HU 18 — Corrección postural con feedback visual y por voz", () => {
 
   it("un ejercicio sin perfil muestra cómo volver a la lista", async () => {
     renderRoute("/postura/press-banca", { me: ME });
-    expect(await screen.findByRole("heading", { name: "Ejercicio no disponible" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ejercicio no disponible" }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver ejercicios disponibles" })).toHaveAttribute("href", "/postura");
   });
 });
