@@ -78,6 +78,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_RECAP_IMAGE_PER_USER: int = 10
     RATE_LIMIT_RECAP_IMAGE_WINDOW_MINUTES: int = 60
 
+    # Retos con conteo de repeticiones por visión artificial (HU 17)
+    RATE_LIMIT_CHALLENGE_ATTEMPTS_PER_USER: int = 10
+    RATE_LIMIT_CHALLENGE_ATTEMPTS_WINDOW_MINUTES: int = 60
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @model_validator(mode="after")
